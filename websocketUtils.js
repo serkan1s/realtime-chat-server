@@ -1,4 +1,4 @@
-import { WebSocketServer } from "ws";
+import { WebSocket, WebSocketServer } from "ws";
 import User from "./models/t_user.js";
 import jwt from "jsonwebtoken";
 
@@ -19,16 +19,19 @@ export const initWebSocketServer = (server) => {
     console.log("Yeni WebSocket bağlantısı");
 
     ws.on("message", async (message) => {
-      const parsedMessage = JSON.parse(message);
+      let parsedMessage;
+      try { parsedMessage = JSON.parse(message); } catch (_) { ws.close(1003); return; }
 
-      if (parsedMessage.type === "AUTH") {
+      if (parsedMessage?.type === "AUTH" && !ws.authenticated) {
         try {
           const decoded = jwt.verify(
             parsedMessage.token,
             process.env.JWT_SECRET
           );
           const username = decoded.username;
+          if (!username || userConnections.has(username)) { ws.close(1008); return; }
           userConnections.set(username, ws);
+          ws.authenticated = true;
 
           await User.update(
             { isConnected: true },
@@ -48,8 +51,7 @@ export const initWebSocketServer = (server) => {
           ws.close();
         }
       } else {
-        console.log(`Mesaj alındı: ${message}`);
-        broadcastMessage(JSON.stringify(message));
+        ws.close(1008);
       }
     });
 
@@ -80,7 +82,7 @@ export const initWebSocketServer = (server) => {
 // Function to broadcast messages to all connected clients
 export function broadcastMessage(message) {
   wss.clients.forEach((client) => {
-    if (client.readyState === WebSocket.OPEN) {
+    if (client.authenticated && client.readyState === WebSocket.OPEN) {
       client.send(message);
     }
   });

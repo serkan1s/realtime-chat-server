@@ -16,9 +16,10 @@ const getAllMessages = async (req, res) => {
 
 const createMessage = async (req, res) => {
   try {
-    await verifyToken(req.headers.authorization?.split(" ")[1]);
+    const decoded = await verifyToken(req.headers.authorization?.split(" ")[1]);
 
-    const { content, username } = req.body;
+    const { content } = req.body;
+    const username = decoded.username;
 
     if (!username) {
       throw new Error("Kullanıcı Adı Boş Olamaz.");

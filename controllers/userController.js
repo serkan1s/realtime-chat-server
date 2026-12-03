@@ -20,9 +20,10 @@ const register = async (req, res) => {
 
     const user = await t_user.create({ username, password: hashedPassword });
 
-    broadcastMessage(JSON.stringify({ type: "REGISTER", user }));
+    const publicUser = { id: user.id, username: user.username, isConnected: user.isConnected };
+    broadcastMessage(JSON.stringify({ type: "REGISTER", user: publicUser }));
 
-    return res.status(201).json({ user });
+    return res.status(201).json({ user: publicUser });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -48,7 +49,7 @@ const getAllUsers = async (req, res) => {
   try {
     await verifyToken(req.headers.authorization?.split(" ")[1]);
 
-    const users = await t_user.findAll();
+    const users = await t_user.findAll({ attributes: ["id", "username", "isConnected"] });
     users.sort((a, b) => b.isConnected - a.isConnected);
 
     res.status(200).json(users);

@@ -13,7 +13,7 @@
     // Bağlantı açıldığında çalışır
     socket.addEventListener('open', (event) => {
       console.log('WebSocket bağlantısı açıldı.');
-      socket.send(JSON.stringify({ type: 'AUTH', token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzIzOTMyNjQ5LCJleHAiOjE3MjM5Njg2NDl9.cJ465iSl3LBKc9vPpDrZNJE7cgxbSnE6j1jdRzP5P68' }));
+      socket.send(JSON.stringify({ type: 'AUTH', token: 'REPLACE_WITH_LOCAL_TEST_TOKEN' }));
     });
 
     // Mesaj alındığında çalışır
